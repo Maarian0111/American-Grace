@@ -170,6 +170,11 @@ a {
 .toolbar input[type='date'],
 .toolbar input[type='number'],
 .toolbar select,
+.module-toolbar input[type='search'],
+.module-toolbar input[type='text'],
+.module-toolbar input[type='date'],
+.module-toolbar input[type='number'],
+.module-toolbar select,
 .field input,
 .field select,
 .field textarea {
@@ -179,6 +184,10 @@ a {
   padding: 0.6rem 0.85rem;
   color: var(--ink);
   min-width: 0;
+}
+
+.module-toolbar a.btn.ghost {
+  text-decoration: none;
 }
 
 .toolbar input[type='search'] {
@@ -797,27 +806,49 @@ table.data tr:hover td {
   font-size: 0.9rem;
 }
 
+/* Ventas compose — flat sections, no card-in-card */
+.ventas-page .module-hero {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.ventas-page .panel-sub {
+  margin-bottom: 0;
+}
+
 .sales-compose {
-  padding: 1rem 1.05rem 1.1rem;
-  border: 1px solid var(--line);
-  border-radius: 18px;
-  background: linear-gradient(165deg, #fffcf8 0%, #f3ebe3 100%);
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  border-top: 1px solid var(--line);
+  padding-top: 1.15rem;
+}
+
+.sales-compose-cambio {
+  border-top-color: var(--accent);
+}
+
+.sales-compose-head {
+  margin-bottom: 1rem;
 }
 
 .sales-compose-head h3,
 .sales-list-head h3,
-.lines-block-head h4 {
+.form-section-head h4 {
   font-family: var(--font-display);
   font-weight: 500;
-  margin: 0 0 0.35rem;
+  margin: 0 0 0.25rem;
 }
 
 .sales-compose-hint,
-.field-hint {
-  margin: 0 0 0.85rem;
-  font-size: 0.85rem;
+.field-hint,
+.form-section-hint {
+  margin: 0;
+  font-size: 0.88rem;
   color: var(--ink-soft);
-  line-height: 1.4;
+  line-height: 1.45;
+  max-width: 40rem;
 }
 
 .field-hint {
@@ -829,18 +860,124 @@ table.data tr:hover td {
   color: var(--blush-deep);
 }
 
-.lines-block-head {
+.sales-form {
+  display: grid;
+  gap: 1.35rem;
+}
+
+.form-section {
+  display: grid;
+  gap: 0.85rem;
+  padding: 0;
+  border: none;
+  background: transparent;
+}
+
+.form-section + .form-section {
+  padding-top: 1.15rem;
+  border-top: 1px solid rgba(217, 207, 195, 0.85);
+}
+
+.form-section-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+}
+
+.form-step {
+  flex: 0 0 auto;
+  width: 1.7rem;
+  height: 1.7rem;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--accent);
+  background: var(--accent-soft);
+  margin-top: 0.1rem;
+}
+
+.sale-meta-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-bottom: 0;
+}
+
+.sale-meta-grid .field-cliente {
+  grid-column: span 1;
+}
+
+.lines-block {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.line-cards {
+  display: grid;
+  gap: 0.75rem;
+}
+
+/* Interaction containers for each garment line — not nested marketing cards */
+.line-card {
+  padding: 0.85rem 0.95rem;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: rgba(255, 252, 248, 0.65);
+  animation: rise 0.3s ease both;
+}
+
+.line-card-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.65rem;
+  font-size: 0.78rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  font-weight: 500;
+}
+
+.line-card-grid {
+  display: grid;
+  grid-template-columns: minmax(7rem, 1.1fr) minmax(8.5rem, 1.2fr) minmax(4.5rem, 0.7fr) minmax(6rem, 0.9fr) minmax(10rem, 1.6fr) minmax(4rem, 0.55fr);
+  gap: 0.65rem 0.75rem;
+  align-items: start;
+}
+
+.btn-compact {
+  padding: 0.35rem 0.65rem;
+  font-size: 0.82rem;
+}
+
+.btn-add-line {
+  justify-self: start;
+}
+
+.form-actions {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 0.35rem 1rem;
-  margin-bottom: 0.5rem;
+  gap: 0.65rem;
+  align-items: center;
+  padding-top: 0.25rem;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }
 
 .tariff-select {
-  min-width: 9.5rem;
-  max-width: 12rem;
+  min-width: 0;
+  width: 100%;
 }
 
 .line-tariff-tag {
@@ -860,6 +997,8 @@ table.data tr:hover td {
 .sales-list-section {
   display: grid;
   gap: 0.85rem;
+  border-top: 1px solid var(--line);
+  padding-top: 1.15rem;
 }
 
 .sales-list-head .toolbar-hint {
@@ -876,6 +1015,31 @@ table.data tr:hover td {
   flex-wrap: wrap;
   gap: 0.35rem;
   align-items: center;
+}
+
+@media (max-width: 900px) {
+  .sale-meta-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .line-card-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .line-card-grid .field-desc {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 560px) {
+  .sale-meta-grid,
+  .line-card-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .line-card-grid .field-desc {
+    grid-column: auto;
+  }
 }
 
 /* Snapshot cards — historial before/after */
@@ -1103,13 +1267,13 @@ table.data tr:hover td {
   color: var(--accent);
 }
 
-.sales-compose-cambio {
-  border-color: var(--accent);
-  box-shadow: 0 0 0 1px var(--accent-soft);
-}
-
 .row-focus-garment {
   background: var(--accent-soft);
+  border-color: var(--accent);
+}
+
+.sales-compose-cambio .sales-compose-head h3 {
+  color: var(--accent);
 }
 
 .sale-lines-talla {

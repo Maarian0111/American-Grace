@@ -404,233 +404,272 @@ export default function SalesSheet({
         ? 'Editar venta'
         : 'Nueva venta';
 
+  const formHint =
+    actionMode === 'cambio'
+      ? 'Cambia referencia y talla de la prenda de reemplazo. Al guardar queda en el buzón de esa prenda — no es una revisión pendiente.'
+      : 'Completa los datos, agrega las prendas (referencia + tarifa llenan el precio; la talla es obligatoria) y guarda.';
+
+  const submitLabel =
+    actionMode === 'cambio'
+      ? 'Guardar cambio'
+      : editingId
+        ? 'Guardar cambios'
+        : 'Guardar venta';
+
   return (
-    <section className="panel module-panel">
-      <div className="module-hero">
-        <div>
-          <p className="module-kicker">Recepción</p>
-          <h2>Ventas</h2>
-          <p className="panel-sub">
-            Día a día: crear, filtrar, editar. Usa <strong>Cambio</strong> para iniciar un
-            intercambio (incluye talla original y de reemplazo). El buzón y control por prenda
-            están en <strong>Historial de cambios</strong>. Fuente: {source || '—'}
-          </p>
-        </div>
-      </div>
+    <section className="panel module-panel ventas-page">
+      <header className="module-hero">
+        <p className="module-kicker">Recepción</p>
+        <h2>Ventas</h2>
+        <p className="panel-sub">
+          Crear y editar ventas del día. <strong>Cambio</strong> inicia un intercambio de prenda.
+          El buzón por referencia está en <strong>Historial de cambios</strong>. Fuente:{' '}
+          {source || '—'}
+        </p>
+      </header>
 
       <div className={`sales-compose${actionMode === 'cambio' ? ' sales-compose-cambio' : ''}`}>
         <div className="sales-compose-head">
           <h3>{formTitle}</h3>
-          <p className="muted sales-compose-hint">
-            {actionMode === 'cambio'
-              ? 'Reemplaza la prenda en las líneas (referencia + talla de la original y del reemplazo). Al guardar queda registrado en el buzón de esa prenda — no es una revisión pendiente.'
-              : 'Elige referencia + tarifa (Tienda / Mayorista −30% / Consignación −15%) — el precio se llena solo y puedes ajustarlo a mano. Indica siempre la talla.'}
-          </p>
+          <p className="muted sales-compose-hint">{formHint}</p>
         </div>
 
-        <form onSubmit={submit}>
-          <div className="form-grid">
-            <div className="field">
-              <label>Fecha venta</label>
-              <input
-                type="date"
-                value={form.fecha_venta}
-                onChange={(e) => setForm({ ...form, fecha_venta: e.target.value })}
-                required
-              />
+        <form className="sales-form" onSubmit={submit}>
+          <section className="form-section" aria-labelledby="venta-datos-heading">
+            <div className="form-section-head">
+              <span className="form-step" aria-hidden="true">
+                1
+              </span>
+              <div>
+                <h4 id="venta-datos-heading">Datos de la venta</h4>
+                <p className="form-section-hint">Quién compra, quién vende y cómo va el pago.</p>
+              </div>
             </div>
-            <div className="field">
-              <label>Vendedor</label>
-              <select
-                value={form.seller_id}
-                onChange={(e) => onSellerChange(e.target.value)}
-                required
-              >
-                <option value="">Seleccionar…</option>
-                {sellers.map((s) => (
-                  <option key={s.id} value={s.id}>
-                    {s.name}
-                  </option>
-                ))}
-              </select>
-            </div>
-            <div className="field">
-              <label>
-                Cliente <span className="req-mark">*</span>
-              </label>
-              <input
-                type="text"
-                value={form.cliente}
-                onChange={(e) => setForm({ ...form, cliente: e.target.value })}
-                placeholder="Nombre del cliente"
-                required
-                autoComplete="name"
-              />
-            </div>
-            <div className="field">
-              <label>Estado pago</label>
-              <select
-                value={form.estado_pago}
-                onChange={(e) => setForm({ ...form, estado_pago: e.target.value })}
-              >
-                {ESTADOS.map((e) => (
-                  <option key={e} value={e}>
-                    {e}
-                  </option>
-                ))}
-              </select>
-            </div>
-            <div className="field">
-              <label>Fecha pago</label>
-              <input
-                type="date"
-                value={form.fecha_pago}
-                onChange={(e) => setForm({ ...form, fecha_pago: e.target.value })}
-              />
-            </div>
-            <div className="field">
-              <label>Tarifa por defecto</label>
-              <select
-                value={form.defaultTariff}
-                onChange={(e) => setForm({ ...form, defaultTariff: e.target.value })}
-                title="Se aplica a líneas nuevas; cada línea puede cambiar su tarifa"
-              >
-                {TARIFF_OPTIONS.map((t) => (
-                  <option key={t.value} value={t.value}>
-                    {t.label}
-                  </option>
-                ))}
-              </select>
-              <span className="field-hint">Solo para líneas nuevas</span>
-            </div>
-          </div>
 
-          <div className="field" style={{ marginBottom: '0.85rem' }}>
-            <label>Notas</label>
-            <textarea
-              value={form.notas}
-              onChange={(e) => setForm({ ...form, notas: e.target.value })}
-              placeholder="Observaciones, entrega, cambio…"
-            />
-          </div>
-
-          <div className="lines-block">
-            <div className="lines-block-head">
-              <h4>Líneas de prenda</h4>
-              <span className="muted">Referencia + tarifa → precio automático</span>
+            <div className="form-grid sale-meta-grid">
+              <div className="field">
+                <label htmlFor="venta-fecha">Fecha de la venta</label>
+                <input
+                  id="venta-fecha"
+                  type="date"
+                  value={form.fecha_venta}
+                  onChange={(e) => setForm({ ...form, fecha_venta: e.target.value })}
+                  required
+                />
+              </div>
+              <div className="field">
+                <label htmlFor="venta-vendedor">Vendedor</label>
+                <select
+                  id="venta-vendedor"
+                  value={form.seller_id}
+                  onChange={(e) => onSellerChange(e.target.value)}
+                  required
+                >
+                  <option value="">Elegir vendedor…</option>
+                  {sellers.map((s) => (
+                    <option key={s.id} value={s.id}>
+                      {s.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div className="field field-cliente">
+                <label htmlFor="venta-cliente">
+                  Cliente <span className="req-mark">*</span>
+                </label>
+                <input
+                  id="venta-cliente"
+                  type="text"
+                  value={form.cliente}
+                  onChange={(e) => setForm({ ...form, cliente: e.target.value })}
+                  placeholder="Nombre completo del cliente"
+                  required
+                  autoComplete="name"
+                />
+              </div>
+              <div className="field">
+                <label htmlFor="venta-estado">Estado del pago</label>
+                <select
+                  id="venta-estado"
+                  value={form.estado_pago}
+                  onChange={(e) => setForm({ ...form, estado_pago: e.target.value })}
+                >
+                  {ESTADOS.map((e) => (
+                    <option key={e} value={e}>
+                      {e}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div className="field">
+                <label htmlFor="venta-fecha-pago">Fecha de pago</label>
+                <input
+                  id="venta-fecha-pago"
+                  type="date"
+                  value={form.fecha_pago}
+                  onChange={(e) => setForm({ ...form, fecha_pago: e.target.value })}
+                />
+              </div>
+              <div className="field">
+                <label htmlFor="venta-tarifa-default">Tarifa para nuevas prendas</label>
+                <select
+                  id="venta-tarifa-default"
+                  value={form.defaultTariff}
+                  onChange={(e) => setForm({ ...form, defaultTariff: e.target.value })}
+                  title="Se aplica al agregar una prenda; cada línea puede cambiar su tarifa"
+                >
+                  {TARIFF_OPTIONS.map((t) => (
+                    <option key={t.value} value={t.value}>
+                      {t.label}
+                    </option>
+                  ))}
+                </select>
+                <span className="field-hint">Tienda · Mayorista −30% · Consignación −15%</span>
+              </div>
             </div>
-            <div className="table-wrap" style={{ marginBottom: '0.85rem' }}>
-              <table className="data lines-table">
-                <thead>
-                  <tr>
-                    <th>Referencia</th>
-                    <th>Descripción</th>
-                    <th>Talla</th>
-                    <th>Cant</th>
-                    <th>Tarifa</th>
-                    <th>Precio</th>
-                    <th></th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {form.items.map((it, idx) => {
-                    const refKey = String(it.referencia || '')
-                      .trim()
-                      .toUpperCase();
-                    const sizeOpts = tallasList(catalogByRef.get(refKey));
-                    const isFocus =
-                      focusReferencia && refKey === String(focusReferencia).toUpperCase();
-                    return (
-                    <tr key={idx} className={isFocus ? 'row-focus-garment' : ''}>
-                      <td>
-                        <input
-                          type="text"
-                          value={it.referencia}
-                          onChange={(e) => updateItem(idx, { referencia: e.target.value })}
-                          onBlur={(e) => onRefBlur(idx, e.target.value)}
-                          list="catalog-refs"
-                          required
-                          placeholder="Ref."
-                        />
-                      </td>
-                      <td>
-                        <input
-                          type="text"
-                          value={it.descripcion}
-                          onChange={(e) => updateItem(idx, { descripcion: e.target.value })}
-                          placeholder="Descripción"
-                        />
-                      </td>
-                      <td>
-                        <input
-                          type="text"
-                          value={it.talla}
-                          onChange={(e) => updateItem(idx, { talla: e.target.value })}
-                          style={{ width: '5.5rem' }}
-                          placeholder="Talla"
-                          list={sizeOpts.length ? `tallas-line-${idx}` : undefined}
-                          required
-                          aria-label={`Talla línea ${idx + 1}`}
-                          title={
-                            sizeOpts.length
-                              ? `Tallas disponibles: ${sizeOpts.join(', ')}`
-                              : 'Indica la talla'
-                          }
-                        />
-                        {sizeOpts.length ? (
-                          <datalist id={`tallas-line-${idx}`}>
-                            {sizeOpts.map((sz) => (
-                              <option key={sz} value={sz} />
-                            ))}
-                          </datalist>
+          </section>
+
+          <section className="form-section" aria-labelledby="venta-prendas-heading">
+            <div className="form-section-head">
+              <span className="form-step" aria-hidden="true">
+                2
+              </span>
+              <div>
+                <h4 id="venta-prendas-heading">Prendas de esta venta</h4>
+                <p className="form-section-hint">
+                  Referencia + tarifa → precio automático. Talla obligatoria en cada línea.
+                </p>
+              </div>
+            </div>
+
+            <div className="lines-block">
+              <div className="line-cards" role="list">
+                {form.items.map((it, idx) => {
+                  const refKey = String(it.referencia || '')
+                    .trim()
+                    .toUpperCase();
+                  const sizeOpts = tallasList(catalogByRef.get(refKey));
+                  const isFocus =
+                    focusReferencia && refKey === String(focusReferencia).toUpperCase();
+                  return (
+                    <div
+                      key={idx}
+                      role="listitem"
+                      className={`line-card${isFocus ? ' row-focus-garment' : ''}`}
+                    >
+                      <div className="line-card-label">
+                        <span>Prenda {idx + 1}</span>
+                        {form.items.length > 1 ? (
+                          <button
+                            type="button"
+                            className="btn ghost btn-compact"
+                            onClick={() => removeLine(idx)}
+                          >
+                            Quitar
+                          </button>
                         ) : null}
-                      </td>
-                      <td>
-                        <input
-                          type="number"
-                          min="1"
-                          value={it.cantidad}
-                          onChange={(e) => updateItem(idx, { cantidad: e.target.value })}
-                          style={{ width: '4rem' }}
-                        />
-                      </td>
-                      <td>
-                        <select
-                          value={it.tariff || form.defaultTariff}
-                          onChange={(e) => onLineTariffChange(idx, e.target.value)}
-                          aria-label={`Tarifa línea ${idx + 1}`}
-                          className="tariff-select"
-                        >
-                          {TARIFF_OPTIONS.map((t) => (
-                            <option key={t.value} value={t.value}>
-                              {t.label}
-                            </option>
-                          ))}
-                        </select>
-                      </td>
-                      <td>
-                        <input
-                          type="number"
-                          min="0"
-                          step="1"
-                          value={it.precio_unitario}
-                          onChange={(e) => updateItem(idx, { precio_unitario: e.target.value })}
-                          style={{ width: '7rem' }}
-                          title="Puedes ajustar el precio a mano"
-                        />
-                      </td>
-                      <td>
-                        <button type="button" className="btn ghost" onClick={() => removeLine(idx)}>
-                          Quitar
-                        </button>
-                      </td>
-                    </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
+                      </div>
+                      <div className="line-card-grid">
+                        <div className="field">
+                          <label htmlFor={`line-ref-${idx}`}>Referencia</label>
+                          <input
+                            id={`line-ref-${idx}`}
+                            type="text"
+                            value={it.referencia}
+                            onChange={(e) => updateItem(idx, { referencia: e.target.value })}
+                            onBlur={(e) => onRefBlur(idx, e.target.value)}
+                            list="catalog-refs"
+                            required
+                            placeholder="Ej. AG-104"
+                          />
+                        </div>
+                        <div className="field">
+                          <label htmlFor={`line-tariff-${idx}`}>Tarifa</label>
+                          <select
+                            id={`line-tariff-${idx}`}
+                            value={it.tariff || form.defaultTariff}
+                            onChange={(e) => onLineTariffChange(idx, e.target.value)}
+                            className="tariff-select"
+                          >
+                            {TARIFF_OPTIONS.map((t) => (
+                              <option key={t.value} value={t.value}>
+                                {t.label}
+                              </option>
+                            ))}
+                          </select>
+                        </div>
+                        <div className="field">
+                          <label htmlFor={`line-talla-${idx}`}>
+                            Talla <span className="req-mark">*</span>
+                          </label>
+                          <input
+                            id={`line-talla-${idx}`}
+                            type="text"
+                            value={it.talla}
+                            onChange={(e) => updateItem(idx, { talla: e.target.value })}
+                            placeholder="Ej. M"
+                            list={sizeOpts.length ? `tallas-line-${idx}` : undefined}
+                            required
+                            title={
+                              sizeOpts.length
+                                ? `Tallas del catálogo: ${sizeOpts.join(', ')}`
+                                : 'Indica la talla'
+                            }
+                          />
+                          {sizeOpts.length ? (
+                            <datalist id={`tallas-line-${idx}`}>
+                              {sizeOpts.map((sz) => (
+                                <option key={sz} value={sz} />
+                              ))}
+                            </datalist>
+                          ) : null}
+                        </div>
+                        <div className="field">
+                          <label htmlFor={`line-precio-${idx}`}>Precio</label>
+                          <input
+                            id={`line-precio-${idx}`}
+                            type="number"
+                            min="0"
+                            step="1"
+                            value={it.precio_unitario}
+                            onChange={(e) =>
+                              updateItem(idx, { precio_unitario: e.target.value })
+                            }
+                            title="Puedes ajustar el precio a mano"
+                          />
+                        </div>
+                        <div className="field field-desc">
+                          <label htmlFor={`line-desc-${idx}`}>Descripción</label>
+                          <input
+                            id={`line-desc-${idx}`}
+                            type="text"
+                            value={it.descripcion}
+                            onChange={(e) => updateItem(idx, { descripcion: e.target.value })}
+                            placeholder="Se completa sola con la referencia"
+                          />
+                        </div>
+                        <div className="field field-cant">
+                          <label htmlFor={`line-cant-${idx}`}>Cantidad</label>
+                          <input
+                            id={`line-cant-${idx}`}
+                            type="number"
+                            min="1"
+                            value={it.cantidad}
+                            onChange={(e) => updateItem(idx, { cantidad: e.target.value })}
+                          />
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+
+              <button type="button" className="btn secondary btn-add-line" onClick={addLine}>
+                + Agregar prenda
+              </button>
             </div>
-          </div>
+          </section>
+
           <datalist id="catalog-refs">
             {catalog.map((c) => (
               <option key={c.referencia} value={c.referencia}>
@@ -639,16 +678,33 @@ export default function SalesSheet({
             ))}
           </datalist>
 
-          <div className="toolbar">
-            <button type="button" className="btn secondary" onClick={addLine}>
-              + Prenda
-            </button>
+          <section className="form-section" aria-labelledby="venta-notas-heading">
+            <div className="form-section-head">
+              <span className="form-step" aria-hidden="true">
+                3
+              </span>
+              <div>
+                <h4 id="venta-notas-heading">Notas</h4>
+                <p className="form-section-hint">Opcional — entrega, observaciones o detalle del cambio.</p>
+              </div>
+            </div>
+            <div className="field">
+              <label htmlFor="venta-notas" className="sr-only">
+                Notas
+              </label>
+              <textarea
+                id="venta-notas"
+                value={form.notas}
+                onChange={(e) => setForm({ ...form, notas: e.target.value })}
+                placeholder="Ej. Entregar el viernes · Cliente prefiere talla L…"
+                rows={3}
+              />
+            </div>
+          </section>
+
+          <div className="form-actions">
             <button type="submit" className="btn">
-              {actionMode === 'cambio'
-                ? 'Guardar cambio'
-                : editingId
-                  ? 'Guardar edición'
-                  : 'Registrar venta'}
+              {submitLabel}
             </button>
             {editingId ? (
               <button type="button" className="btn ghost" onClick={resetForm}>
